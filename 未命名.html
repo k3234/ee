@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>成长轨迹 - 高中生成就激励系统</title>
+  <!-- 引入外部资源 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+  
+  <!-- Tailwind配置 -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#3b82f6',    // 蓝色 - 主色调
+            secondary: '#10b981',  // 绿色 - 辅助色
+            accent: '#f59e0b',     // 橙色 - 强调色
+            dark: '#1e293b',       // 深色 - 文本
+            light: '#f8fafc'       // 浅色 - 背景
+          },
+          fontFamily: {
+            inter: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      }
+    }
+  </script>
+  
+  <!-- 自定义样式 -->
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .content-auto {
+        content-visibility: auto;
+      }
+      .text-shadow {
+        text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      }
+      .card-hover {
+        transition: all 0.3s ease;
+      }
+      .card-hover:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      }
+      .progress-ring {
+        transform: rotate(-90deg);
+        transform-origin: 50% 50%;
+      }
+    }
+  </style>
+</head>
+
+<body class="font-inter bg-gradient-to-br from-light to-blue-50 min-h-screen">
+  <!-- 顶部导航栏 -->
+  <header class="sticky top-0 z-50 bg-white/80 backdrop-blur-md shadow-sm transition-all duration-300">
+    <div class="container mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center space-x-2">
+        <div class="bg-primary text-white p-2 rounded-lg">
+          <i class="fa fa-star-o text-xl"></i>
+        </div>
+        <h1 class="text-xl md:text-2xl font-bold text-dark">成长轨迹</h1>
+      </div>
+      
+      <nav class="hidden md:flex items-center space-x-8">
+        <a href="#dashboard" class="text-dark/80 hover:text-primary font-medium transition-colors">仪表盘</a>
+        <a href="#achievements" class="text-dark/80 hover:text-primary font-medium transition-colors">成就</a>
+        <a href="#grades" class="text-dark/80 hover:text-primary font-medium transition-colors">成绩管理</a>
+        <a href="#goals" class="text-dark/80 hover:text-primary font-medium transition-colors">目标</a>
+      </nav>
+      
+      <div class="flex items-center space-x-4">
+        <button id="notificationBtn" class="relative p-2 text-dark/70 hover:text-primary transition-colors">
+          <i class="fa fa-bell-o text-xl"></i>
+          <span id="notificationBadge" class="absolute top-0 right-0 bg-accent text-white text-xs rounded-full h-4 w-4 flex items-center justify-center hidden">3</span>
+        </button>
+        <div class="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-medium">
+          <span>学</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container mx-auto px-4 py-8">
+    <!-- 欢迎区域 -->
+    <section class="mb-12 text-center">
+      <h2 class="text-[clamp(1.8rem,4vw,2.5rem)] font-bold text-dark mb-4">
+        解锁你的潜力，<span class="text-primary">成就更好的自己</span>
+      </h2>
+      <p class="text-dark/70 max-w-2xl mx-auto text-lg">
+        追踪学习、运动和生活成就，记录你的成长轨迹，每一步都值得被庆祝
+      </p>
+    </section>
+
+    <!-- 仪表盘区域 -->
+    <section id="dashboard" class="mb-16">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <!-- 学习卡片 -->
+        <div class="bg-white rounded-2xl shadow-md p-6 card-hover">
+          <div class="flex justify-between items-start mb-4">
+            <div>
+              <h3 class="text-lg font-semibold text-dark">学习成就</h3>
+              <p class="text-dark/60 text-sm">知识积累</p>
+            </div>
+            <div class="bg-blue-100 p-3 rounded-xl">
+              <i class="fa fa-book text-primary text-xl"></i>
+            </div>
+          </div>
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-3xl font-bold text-dark">12</span>
+              <span class="text-dark/60">/20</span>
+            </div>
+            <div class="w-24 h-24 relative">
+              <svg class="progress-ring w-full h-full" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="45" fill="none" stroke="#e2e8f0" stroke-width="8"/>
+                <circle id="studyProgress" cx="50" cy="50" r="45" fill="none" stroke="#3b82f6" stroke-width="8" stroke-linecap="round" stroke-dasharray="282.74" stroke-dashoffset="113.1"/>
+              </svg>
+              <span class="absolute inset-0 flex items-center justify-center text-primary font-semibold">60%</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 运动卡片 -->
+        <div class="bg-white rounded-2xl shadow-md p-6 card-hover">
+          <div class="flex justify-between items-start mb-4">
+            <div>
+              <h3 class="text-lg font-semibold text-dark">运动成就</h3>
+              <p class="text-dark/60 text-sm">身体健康</p>
+            </div>
+            <div class="bg-green-100 p-3 rounded-xl">
+              <i class="fa fa-heartbeat text-secondary text-xl"></i>
+            </div>
+          </div>
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-3xl font-bold text-dark">8</span>
+              <span class="text-dark/60">/15</span>
+            </div>
+            <div class="w-24 h-24 relative">
+              <svg class="progress-ring w-full h-full" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="45" fill="none" stroke="#e2e8f0" stroke-width="8"/>
+                <circle id="sportsProgress" cx="50" cy="50" r="45" fill="none" stroke="#10b981" stroke-width="8" stroke-linecap="round" stroke-dasharray="282.74" stroke-dashoffset="164.93"/>
+              </svg>
+              <span class="absolute inset-0 flex items-center justify-center text-secondary font-semibold">45%</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 生活卡片 -->
+        <div class="bg-white rounded-2xl shadow-md p-6 card-hover">
+          <div class="flex justify-between items-start mb-4">
+            <div>
+              <h3 class="text-lg font-semibold text-dark">生活成就</h3>
+              <p class="text-dark/60 text-sm">技能培养</p>
+            </div>
+            <div class="bg-orange-100 p-3 rounded-xl">
+              <i class="fa fa-coffee text-accent text-xl"></i>
+            </div>
+          </div>
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-3xl font-bold text-dark">5</span>
+              <span class="text-dark/60">/12</span>
+            </div>
+            <div class="w-24 h-24 relative">
+              <svg class="progress-ring w-full h-full" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="45" fill="none" stroke="#e2e8f0" stroke-width="8"/>
+                <circle id="lifeProgress" cx="50" cy="50" r="45" fill="none" stroke="#f59e0b" stroke-width="8" stroke-linecap="round" stroke-dasharray="282.74" stroke-dashoffset="197.92"/>
+              </svg>
+              <span class="absolute inset-0 flex items-center justify-center text-accent font-semibold">30%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 数据统计图表 -->
+      <div class="bg-white rounded-2xl shadow-md p-6">
+        <h3 class="text-lg font-semibold text-dark mb-6">成长趋势</h3>
+        <div class="h-64">
+          <canvas id="progressChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- 成绩管理区域 -->
+    <section id="grades" class="mb-16">
+      <div class="flex justify-between items-center mb-6">
+        <h3 class="text-xl font-bold text-dark">成绩管理</h3>
+        <button id="addGradeBtn" class="bg-primary text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors">
+          <i class="fa fa-plus mr-2"></i>添加成绩
+        </button>
+      </div>
+      
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- 成绩登记表单 -->
+        <div class="bg-white rounded-2xl shadow-md p-6 lg:col-span-1">
+          <h4 class="text-lg font-semibold text-dark mb-4">登记成绩</h4>
+          <form id="gradeForm" class="space-y-4">
+            <div>
+              <label for="subject" class="block text-sm font-medium text-dark/70 mb-1">学科</label>
+              <select id="subject" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors">
+                <option value="语文">语文</option>
+                <option value="数学">数学</option>
+                <option value="英语">英语</option>
+                <option value="物理">物理</option>
+                <option value="化学">化学</option>
+                <option value="生物">生物</option>
+                <option value="政治">政治</option>
+                <option value="历史">历史</option>
+                <option value="地理">地理</option>
+              </select>
+            </div>
+            
+            <div>
+              <label for="term" class="block text-sm font-medium text-dark/70 mb-1">学期</label>
+              <select id="term" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors">
+                <option value="高一上">高一上</option>
+                <option value="高一下">高一下</option>
+                <option value="高二上">高二上</option>
+                <option value="高二下">高二下</option>
+                <option value="高三上">高三上</option>
+                <option value="高三下">高三下</option>
+              </select>
+            </div>
+            
+            <div>
+              <label for="score" class="block text-sm font-medium text-dark/70 mb-1">成绩</label>
+              <input type="number" id="score" min="0" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors" placeholder="输入分数" required>
+            </div>
+            
+            <div>
+              <label for="fullScore" class="block text-sm font-medium text-dark/70 mb-1">满分</label>
+              <input type="number" id="fullScore" min="1" value="100" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors" placeholder="输入满分" required>
+            </div>
+            
+            <div>
+              <label for="examType" class="block text-sm font-medium text-dark/70 mb-1">考试类型</label>
+              <select id="examType" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors">
+                <option value="单元测试">单元测试</option>
+                <option value="期中考试">期中考试</option>
+                <option value="期末考试">期末考试</option>
+                <option value="模拟考试">模拟考试</option>
+              </select>
+            </div>
+            
+            <button type="submit" class="w-full bg-primary text-white py-2 rounded-lg font-medium hover:bg-primary/90 transition-colors">
+              保存成绩
+            </button>
+          </form>
+        </div>
+        
+        <!-- 成绩图表 -->
+        <div class="bg-white rounded-2xl shadow-md p-6 lg:col-span-2">
+          <div class="flex justify-between items-center mb-6">
+            <h4 class="text-lg font-semibold text-dark">成绩分析</h4>
+            <div class="flex space-x-2">
+              <button id="termComparisonBtn" class="bg-primary text-white px-3 py-1 rounded-lg text-sm font-medium">学期对比</button>
+              <button id="subjectComparisonBtn" class="bg-gray-200 text-dark px-3 py-1 rounded-lg text-sm font-medium">学科对比</button>
+            </div>
+          </div>
+          
+          <div class="h-64">
+            <canvas id="gradesChart"></canvas>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 成绩记录表格 -->
+      <div class="bg-white rounded-2xl shadow-md p-6 mt-6">
+        <h4 class="text-lg font-semibold text-dark mb-4">成绩记录</h4>
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-dark/70 uppercase tracking-wider">学科</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-dark/70 uppercase tracking-wider">学期</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-dark/70 uppercase tracking-wider">考试类型</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-dark/70 uppercase tracking-wider">成绩/满分</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-dark/70 uppercase tracking-wider">得分比</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-dark/70 uppercase tracking-wider">登记日期</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-dark/70 uppercase tracking-wider">操作</th>
+              </tr>
+            </thead>
+            <tbody id="gradesTableBody" class="bg-white divide-y divide-gray-200">
+              <!-- 成绩记录将通过JavaScript动态添加 -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+      
+      <!-- 得分比趋势分析图表 -->
+      <div class="bg-white rounded-2xl shadow-md p-6 mt-6">
+        <div class="flex justify-between items-center mb-6">
+          <h4 class="text-lg font-semibold text-dark">得分比趋势分析</h4>
+          <div class="flex space-x-2">
+            <button id="scoreRatioTermBtn" class="bg-primary text-white px-3 py-1 rounded-lg text-sm font-medium">学期对比</button>
+            <button id="scoreRatioSubjectBtn" class="bg-gray-200 text-dark px-3 py-1 rounded-lg text-sm font-medium">学科对比</button>
+          </div>
+        </div>
+        
+        <div class="h-64">
+          <canvas id="scoreRatioChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- 最近获得的成就 -->
+    <section class="mb-16">
+      <div class="flex justify-between items-center mb-6">
+        <h3 class="text-xl font-bold text-dark">最近获得的成就</h3>
+        <a href="#achievements" class="text-primary hover:text-primary/80 font-medium transition-colors">查看全部</a>
+      </div>
+      
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- 成就卡片1 -->
+        <div class="bg-white rounded-xl shadow-sm p-4 border-l-4 border-primary card-hover">
+          <div class="flex items-center space-x-4">
+            <div class="bg-primary/10 p-3 rounded-lg">
+              <i class="fa fa-trophy text-primary text-xl"></i>
+            </div>
+            <div>
+              <h4 class="font-medium text-dark">数学达人</h4>
+              <p class="text-dark/60 text-sm">连续5次数学作业满分</p>
+            </div>
+          </div>
+          <div class="mt-3 pt-3 border-t border-gray-100 flex justify-between items-center">
+            <span class="text-xs text-dark/50">2天前</span>
+            <span class="bg-primary/10 text-primary text-xs px-2 py-1 rounded-full">学习</span>
+          </div>
+        </div>
+        
+        <!-- 成就卡片2 -->
+        <div class="bg-white rounded-xl shadow-sm p-4 border-l-4 border-secondary card-hover">
+          <div class="flex items-center space-x-4">
+            <div class="bg-secondary/10 p-3 rounded-lg">
+              <i class="fa fa-bolt text-secondary text-xl"></i>
+            </div>
+            <div>
+              <h4 class="font-medium text-dark">晨跑勇士</h4>
+              <p class="text-dark/60 text-sm">连续7天早起晨跑</p>
+            </div>
+          </div>
+          <div class="mt-3 pt-3 border-t border-gray-100 flex justify-between items-center">
+            <span class="text-xs text-dark/50">5天前</span>
+            <span class="bg-secondary/10 text-secondary text-xs px-2 py-1 rounded-full">运动</span>
+          </div>
+        </div>
+        
+        <!-- 成就卡片3 -->
+        <div class="bg-white rounded-xl shadow-sm p-4 border-l-4 border-accent card-hover">
+          <div class="flex items-center space-x-4">
+            <div class="bg-accent/10 p-3 rounded-lg">
+              <i class="fa fa-cutlery text-accent text-xl"></i>
+            </div>
+            <div>
+              <h4 class="font-medium text-dark">厨艺新手</h4>
+              <p class="text-dark/60 text-sm">成功学会3道家常菜</p>
+            </div>
+          </div>
+          <div class="mt-3 pt-3 border-t border-gray-100 flex justify-between items-center">
+            <span class="text-xs text-dark/50">1周前</span>
+            <span class="bg-accent/10 text-accent text-xs px-2 py-1 rounded-full">生活</span>
+          </div>
+        </div>
+        
+        <!-- 成就卡片4 -->
+        <div class="bg-white rounded-xl shadow-sm p-4 border-l-4 border-purple-500 card-hover">
+          <div class="flex items-center space-x-4">
+            <div class="bg-purple-100 p-3 rounded-lg">
+              <i class="fa fa-users text-purple-500 text-xl"></i>
+            </div>
+            <div>
+              <h4 class="font-medium text-dark">团队之星</h4>
+              <p class="text-dark/60 text-sm">带领小组完成项目展示</p>
+            </div>
+          </div>
+          <div class="mt-3 pt-3 border-t border-gray-100 flex justify-between items-center">
+            <span class="text-xs text-dark/50">2周前</span>
+            <span class="bg-purple-100 text-purple-500 text-xs px-2 py-1 rounded-full">社交</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 成就分类展示 -->
+    <section id="achievements" class="mb-16">
+      <h3 class="text-xl font-bold text-dark mb-6">成就分类</h3>
+      
+      <!-- 成就分类标签 -->
+      <div class="flex flex-wrap gap-3 mb-8">
+        <button class="achievement-tab active bg-primary text-white px-4 py-2 rounded-full text-sm font-medium">全部成就</button>
+        <button class="achievement-tab bg-white text-dark hover:bg-primary/10 hover:text-primary px-4 py-2 rounded-full text-sm font-medium transition-colors">学习类</button>
+        <button class="achievement-tab bg-white text-dark hover:bg-primary/10 hover:text-primary px-4 py-2 rounded-full text-sm font-medium transition-colors">运动类</button>
+        <button class="achievement-tab bg-white text-dark hover:bg-primary/10 hover:text-primary px-4 py-2 rounded-full text-sm font-medium transition-colors">生活类</button>
+        <button class="achievement-tab bg-white text-dark hover:bg-primary/10 hover:text-primary px-4 py-2 rounded-full text-sm font-medium transition-colors">社交类</button>
+      </div>
+      
+      <!-- 成就网格 -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        <!-- 学习成就 -->
+        <div class="bg-white rounded-xl shadow-sm overflow-hidden card-hover">
+          <div class="h-48 bg-gradient-to-br from-blue-50 to-primary/20 flex items-center justify-center p-6">
+            <div class="w-20 h-20 bg-white rounded-full flex items-center justify-center shadow-md">
+              <i class="fa fa-graduation-cap text-primary text-3xl"></i>
+            </div>
+          </div>
+          <div class="p-4">
+            <h4 class="font-semibold text-dark mb-2">学业有成</h4>
+            <p class="text-dark/60 text-sm mb-4">期末考试总分进入班级前10名</p>
+            <div class="flex justify-between items-center">
+              <span class="text-xs text-dark/50">奖励: 50积分</span>
+              <button class="bg-primary/10 text-primary px-3 py-1 rounded-full text-xs font-medium">未完成</button>
+            </div>
+          </div>
+        </div>
+        
+        <div class="bg-white rounded-xl shadow-sm overflow-hidden card-hover">
+          <div class="h-48 bg-gradient-to-br from-blue-50 to-primary/20 flex items-center justify-center p-6">
+            <div class="w-20 h-20 bg-white rounded-full flex items-center justify-center shadow-md">
+              <i class="fa fa-lightbulb-o text-primary text-3xl"></i>
+            </div>
+          </div>
+          <div class="p-4">
+            <h4 class="font-semibold text-dark mb-2">阅读爱好者</h4>
+            <p class="text-dark/60 text-sm mb-4">每周阅读一本课外书籍并写读后感</p>
+            <div class="flex justify-between items-center">
+              <span class="text-xs text-dark/50">奖励: 30积分</span>
+              <button class="bg-green-100 text-green-600 px-3 py-1 rounded-full text-xs font-medium">已完成</button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 运动成就 -->
+        <div class="bg-white rounded-xl shadow-sm overflow-hidden card-hover">
+          <div class="h-48 bg-gradient-to-br from-green-50 to-secondary/20 flex items-center justify-center p-6">
+            <div class="w-20 h-20 bg-white rounded-full flex items-center justify-center shadow-md">
+              <i class="fa fa-bicycle text-secondary text-3xl"></i>
+            </div>
+          </div>
+          <div class="p-4">
+            <h4 class="font-semibold text-dark mb-2">骑行达人</h4>
+            <p class="text-dark/60 text-sm mb-4">单次骑行超过20公里</p>
+            <div class="flex justify-between items-center">
+              <span class="text-xs text-dark/50">奖励: 40积分</span>
+              <button class="bg-primary/10 text-primary px-3 py-1 rounded-full text-xs font-medium">未完成</button>
+            </div>
+          </div>
+        </div>
+        
+        <div class="bg-white rounded-xl shadow-sm overflow-hidden card-hover">
+          <div class="h-48 bg-gradient-to-br from-green-50 to-secondary/20 flex items-center justify-center p-6">
+            <div class="w-20 h-20 bg-white rounded-full flex items-center justify-center shadow-md">
+              <i class="fa fa-swimmer text-secondary text-3xl"></i>
+            </div>
+          </div>
+          <div class="p-4">
+            <h4 class="font-semibold text-dark mb-2">游泳健将</h4>
+            <p class="text-dark/60 text-sm mb-4">连续游泳30分钟不休息</p>
+            <div class="flex justify-between items-center">
+              <span class="text-xs text-dark/50">奖励: 35积分</span>
+              <button class="bg-green-100 text-green-600 px-3 py-1 rounded-full text-xs font-medium">已完成</button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 生活成就 -->
+        <div class="bg-white rounded-xl shadow-sm overflow-hidden card-hover">
+          <div class="h-48 bg-gradient-to-br from-orange-50 to-accent/20 flex items-center justify-center p-6">
+            <div class="w-20 h-20 bg-white rounded-full flex items-center justify-center shadow-md">
+              <i class="fa fa-bed text-accent text-3xl"></i>
+            </div>
+          </div>
+          <div class="p-4">
+            <h4 class="font-semibold text-dark mb-2">早睡早起</h4>
+            <p class="text-dark/60 text-sm mb-4">连续14天晚上11点前入睡</p>
+            <div class="flex justify-between items-center">
+              <span class="text-xs text-dark/50">奖励: 45积分</span>
+              <button class="bg-primary/10 text-primary px-3 py-1 rounded-full text-xs font-medium">进行中 (8/14)</button>
+            </div>
+          </div>
+        </div>
+        
+        <div class="bg-white rounded-xl shadow-sm overflow-hidden card-hover">
+          <div class="h-48 bg-gradient-to-br from-orange-50 to-accent/20 flex items-center justify-center p-6">
+            <div class="w-20 h-20 bg-white rounded-full flex items-center justify-center shadow-md">
+              <i class="fa fa-leaf text-accent text-3xl"></i>
+            </div>
+          </div>
+          <div class="p-4">
+            <h4 class="font-semibold text-dark mb-2">环保卫士</h4>
+            <p class="text-dark/60 text-sm mb-4">减少使用一次性塑料产品</p>
+            <div class="flex justify-between items-center">
+              <span class="text-xs text-dark/50">奖励: 25积分</span>
+              <button class="bg-primary/10 text-primary px-3 py-1 rounded-full text-xs font-medium">未完成</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 目标设定区域 -->
+    <section id="goals" class="mb-16">
+      <div class="flex justify-between items-center mb-6">
+        <h3 class="text-xl font-bold text-dark">我的目标</h3>
+        <button class="bg-primary text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors">
+          <i class="fa fa-plus mr-2"></i>添加目标
+        </button>
+      </div>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- 学习目标 -->
+        <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+          <div class="flex justify-between items-start mb-4">
+            <div>
+              <h4 class="font-semibold text-dark">提高英语成绩</h4>
+              <p class="text-dark/60 text-sm">目标: 期末英语达到90分以上</p>
+            </div>
+            <div class="bg-blue-100 p-2 rounded-lg">
+              <i class="fa fa-book text-primary"></i>
+            </div>
+          </div>
+          
+          <div class="mb-4">
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-sm text-dark/70">进度</span>
+              <span class="text-sm font-medium text-dark">75%</span>
+            </div>
+            <div class="h-2 bg-gray-100 rounded-full overflow-hidden">
+              <div class="h-full bg-primary rounded-full" style="width: 75%"></div>
+            </div>
+          </div>
+          
+          <div class="flex justify-between items-center text-sm">
+            <span class="text-dark/50">截止日期: 2023-06-30</span>
+            <span class="text-primary font-medium">
+              <i class="fa fa-calendar-check-o mr-1"></i>剩余30天
+            </span>
+          </div>
+        </div>
+        
+        <!-- 运动目标 -->
+        <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+          <div class="flex justify-between items-start mb-4">
+            <div>
+              <h4 class="font-semibold text-dark">每周运动3次</h4>
+              <p class="text-dark/60 text-sm">目标: 每次运动不少于30分钟</p>
+            </div>
+            <div class="bg-green-100 p-2 rounded-lg">
+              <i class="fa fa-heartbeat text-secondary"></i>
+            </div>
+          </div>
+          
+          <div class="mb-4">
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-sm text-dark/70">本周进度</span>
+              <span class="text-sm font-medium text-dark">2/3</span>
+            </div>
+            <div class="h-2 bg-gray-100 rounded-full overflow-hidden">
+              <div class="h-full bg-secondary rounded-full" style="width: 66%"></div>
+            </div>
+          </div>
+          
+          <div class="flex justify-between items-center text-sm">
+            <span class="text-dark/50">本周已完成: 跑步、篮球</span>
+            <span class="text-secondary font-medium">
+              <i class="fa fa-clock-o mr-1"></i>剩余1天
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 积分商城 -->
+    <section class="mb-16">
+      <div class="flex justify-between items-center mb-6">
+        <h3 class="text-xl font-bold text-dark">积分商城</h3>
+        <div class="flex items-center">
+          <div class="bg-primary/10 p-2 rounded-lg mr-2">
+            <i class="fa fa-star text-primary"></i>
+          </div>
+          <span class="font-semibold text-dark">当前积分: 1,250</span>
+        </div>
+      </div>
+      
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- 兑换物品1 -->
+        <div class="bg-white rounded-xl shadow-sm overflow-hidden card-hover">
+          <div class="h-40 bg-gradient-to-br from-purple-50 to-purple-100 flex items-center justify-center">
+            <i class="fa fa-headphones text-purple-500 text-5xl"></i>
+          </div>
+          <div class="p-4">
+            <h4 class="font-semibold text-dark mb-2">耳机</h4>
+            <p class="text-dark/60 text-sm mb-4">用于学习时听音乐或英语听力</p>
+            <div class="flex justify-between items-center">
+              <span class="font-bold text-dark">5,000积分</span>
+              <button class="bg-primary text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors">
+                兑换
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 兑换物品2 -->
+        <div class="bg-white rounded-xl shadow-sm overflow-hidden card-hover">
+          <div class="h-40 bg-gradient-to-br from-yellow-50 to-yellow-100 flex items-center justify-center">
+            <i class="fa fa-book text-yellow-500 text-5xl"></i>
+          </div>
+          <div class="p-4">
+            <h4 class="font-semibold text-dark mb-2">学习资料包</h4>
+            <p class="text-dark/60 text-sm mb-4">包含各科复习资料和练习题</p>
+            <div class="flex justify-between items-center">
+              <span class="font-bold text-dark">2,500积分</span>
+              <button class="bg-primary text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors">
+                兑换
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 兑换物品3 -->
+        <div class="bg-white rounded-xl shadow-sm overflow-hidden card-hover">
+          <div class="h-40 bg-gradient-to-br from-green-50 to-green-100 flex items-center justify-center">
+            <i class="fa fa-tshirt text-green-500 text-5xl"></i>
+          </div>
+          <div class="p-4">
+            <h4 class="font-semibold text-dark mb-2">运动T恤</h4>
+            <p class="text-dark/60 text-sm mb-4">适合运动时穿着，吸汗透气</p>
+            <div class="flex justify-between items-center">
+              <span class="font-bold text-dark">3,000积分</span>
+              <button class="bg-primary text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors">
+                兑换
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 页脚 -->
+  <footer class="bg-dark text-white py-12">
+    <div class="container mx-auto px-4">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div>
+          <div class="flex items-center space-x-2 mb-4">
+            <div class="bg-white p-2 rounded-lg">
+              <i class="fa fa-star-o text-primary text-xl"></i>
+            </div>
+            <h3 class="text-xl font-bold">成长轨迹</h3>
+          </div>
+          <p class="text-gray-400 text-sm">
+            助力高中生全面发展，记录成长点滴，成就精彩未来
+          </p>
+        </div>
+        
+        <div>
+          <h4 class="text-lg font-semibold mb-4">快速链接</h4>
+          <ul class="space-y-2 text-gray-400">
+            <li><a href="#" class="hover:text-white transition-colors">关于我们</a></li>
+            <li><a href="#" class="hover:text-white transition-colors">使用指南</a></li>
+            <li><a href="#" class="hover:text-white transition-colors">常见问题</a></li>
+            <li><a href="#" class="hover:text-white transition-colors">联系我们</a></li>
+          </ul>
+        </div>
+        
+        <div>
+          <h4 class="text-lg font-semibold mb-4">分类导航</h4>
+          <ul class="space-y-2 text-gray-400">
+            <li><a href="#" class="hover:text-white transition-colors">学习成就</a></li>
+            <li><a href="#" class="hover:text-white transition-colors">运动挑战</a></li>
+            <li><a href="#" class="hover:text-white transition-colors">生活技能</a></li>
+            <li><a href="#" class="hover:text-white transition-colors">社交活动</a></li>
+          </ul>
+        </div>
+        
+        <div>
+          <h4 class="text-lg font-semibold mb-4">关注我们</h4>
+          <div class="flex space-x-4 mb-4">
+            <a href="#" class="bg-gray-700 p-2 rounded-full hover:bg-primary transition-colors">
+              <i class="fa fa-weixin text-white"></i>
+            </a>
+            <a href="#" class="bg-gray-700 p-2 rounded-full hover:bg-primary transition-colors">
+              <i class="fa fa-weibo text-white"></i>
+            </a>
+            <a href="#" class="bg-gray-700 p-2 rounded-full hover:bg-primary transition-colors">
+              <i class="fa fa-qq text-white"></i>
+            </a>
+          </div>
+          <p class="text-gray-400 text-sm">
+            订阅我们的通讯，获取最新活动和挑战信息
+          </p>
+        </div>
+      </div>
+      
+      <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400 text-sm">
+        <p>© 2025 成长轨迹 版权所有 | 高中生成就激励系统</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 成就解锁通知 -->
+  <div id="achievementNotification" class="fixed bottom-6 right-6 bg-white rounded-xl shadow-lg p-4 max-w-xs transform translate-y-full opacity-0 transition-all duration-500 flex items-center space-x-4 z-50">
+    <div class="bg-primary text-white p-3 rounded-full">
+      <i class="fa fa-trophy text-xl"></i>
+    </div>
+    <div>
+      <h4 class="font-semibold text-dark">成就解锁!</h4>
+      <p class="text-dark/70 text-sm" id="notificationMessage">你已完成"阅读爱好者"成就</p>
+    </div>
+    <button class="ml-auto text-dark/50 hover:text-dark">
+      <i class="fa fa-times"></i>
+    </button>
+  </div>
+
+  <!-- 添加成绩模态框 -->
+  <div id="gradeModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden">
+    <div class="bg-white rounded-xl shadow-lg p-6 w-full max-w-md mx-4 transform transition-all">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-xl font-bold text-dark">添加成绩</h3>
+        <button id="closeModalBtn" class="text-dark/50 hover:text-dark">
+          <i class="fa fa-times text-xl"></i>
+        </button>
+      </div>
+      <form id="modalGradeForm" class="space-y-4">
+        <div>
+          <label for="modalSubject" class="block text-sm font-medium text-dark/70 mb-1">学科</label>
+          <select id="modalSubject" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors">
+            <option value="语文">语文</option>
+            <option value="数学">数学</option>
+            <option value="英语">英语</option>
+            <option value="物理">物理</option>
+            <option value="化学">化学</option>
+            <option value="生物">生物</option>
+            <option value="政治">政治</option>
+            <option value="历史">历史</option>
+            <option value="地理">地理</option>
+          </select>
+        </div>
+        
+        <div>
+          <label for="modalTerm" class="block text-sm font-medium text-dark/70 mb-1">学期</label>
+          <select id="modalTerm" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors">
+            <option value="高一上">高一上</option>
+            <option value="高一下">高一下</option>
+            <option value="高二上">高二上</option>
+            <option value="高二下">高二下</option>
+            <option value="高三上">高三上</option>
+            <option value="高三下">高三下</option>
+          </select>
+        </div>
+        
+        <div>
+          <label for="modalScore" class="block text-sm font-medium text-dark/70 mb-1">成绩</label>
+          <input type="number" id="modalScore" min="0" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors" placeholder="输入分数" required>
+        </div>
+        
+        <div>
+          <label for="modalFullScore" class="block text-sm font-medium text-dark/70 mb-1">满分</label>
+          <input type="number" id="modalFullScore" min="1" value="100" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors" placeholder="输入满分" required>
+        </div>
+        
+        <div>
+          <label for="modalExamType" class="block text-sm font-medium text-dark/70 mb-1">考试类型</label>
+          <select id="modalExamType" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors">
+            <option value="单元测试">单元测试</option>
+            <option value="期中考试">期中考试</option>
+            <option value="期末考试">期末考试</option>
+            <option value="模拟考试">模拟考试</option>
+          </select>
+        </div>
+        
+        <button type="submit" class="w-full bg-primary text-white py-2 rounded-lg font-medium hover:bg-primary/90 transition-colors">
+          保存成绩
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- JavaScript -->
+  <script>
+    // 全局变量，用于存储图表实例
+    let progressChart, gradesChart, scoreRatioChart;
+    let gradesData = []; // 用于存储成绩数据
+
+    // 页面加载完成后执行
+    document.addEventListener('DOMContentLoaded', function() {
+      // 初始化成绩数据
+      initGradeData();
+      
+      // 初始化所有图表
+      initAllCharts();
+      
+      // 初始化事件监听
+      initEventListeners();
+      
+      // 模拟成就解锁通知
+      setTimeout(() => {
+        showAchievementNotification("你已完成\"早起晨读\"成就，获得30积分!");
+      }, 3000);
+      
+      // 导航栏滚动效果
+      window.addEventListener('scroll', function() {
+        const header = document.querySelector('header');
+        if (window.scrollY > 50) {
+          header.classList.add('py-2', 'shadow');
+          header.classList.remove('py-3', 'shadow-sm');
+        } else {
+          header.classList.add('py-3', 'shadow-sm');
+          header.classList.remove('py-2', 'shadow');
+        }
+      });
+      
+      // 模拟进度更新
+      simulateProgressUpdate();
+    });
+
+    /**
+     * 初始化成绩数据（从本地存储或使用默认数据）
+     */
+    function initGradeData() {
+        // 从本地存储加载成绩数据
+        const storedGrades = localStorage.getItem('grades');
+        if (storedGrades) {
+            gradesData = JSON.parse(storedGrades);
+        } else {
+            // 使用默认数据
+            gradesData = [
+                { subject: '语文', term: '高一上', examType: '期末考试', score: 85, fullScore: 100, scoreRatio: 0.85, date: '2023-01-15' },
+                { subject: '数学', term: '高一上', examType: '期末考试', score: 92, fullScore: 100, scoreRatio: 0.92, date: '2023-01-15' },
+                { subject: '英语', term: '高一上', examType: '期末考试', score: 78, fullScore: 100, scoreRatio: 0.78, date: '2023-01-15' },
+                { subject: '语文', term: '高一下', examType: '期中考试', score: 88, fullScore: 100, scoreRatio: 0.88, date: '2023-04-10' },
+                { subject: '数学', term: '高一下', examType: '期中考试', score: 85, fullScore: 100, scoreRatio: 0.85, date: '2023-04-10' },
+                { subject: '英语', term: '高一下', examType: '期中考试', score: 82, fullScore: 100, scoreRatio: 0.82, date: '2023-04-10' },
+                { subject: '物理', term: '高一下', examType: '期中考试', score: 76, fullScore: 100, scoreRatio: 0.76, date: '2023-04-10' },
+                { subject: '化学', term: '高一下', examType: '期中考试', score: 68, fullScore: 80, scoreRatio: 0.85, date: '2023-04-10' },
+            ];
+            // 将默认数据保存到本地存储
+            localStorage.setItem('grades', JSON.stringify(gradesData));
+        }
+        // 渲染成绩表格
+        renderGradesTable();
+    }
+
+    /**
+     * 初始化所有图表
+     */
+    function initAllCharts() {
+        initProgressChart();
+        initGradesChart();
+        initScoreRatioChart();
+    }
+    
+    /**
+     * 初始化成长趋势图表
+     */
+    function initProgressChart() {
+      const progressCtx = document.getElementById('progressChart').getContext('2d');
+      progressChart = new Chart(progressCtx, {
+        type: 'line',
+        data: {
+          labels: ['第1周', '第2周', '第3周', '第4周', '第5周', '第6周', '第7周', '第8周'],
+          datasets: [
+            {
+              label: '学习',
+              data: [20, 25, 35, 45, 50, 55, 58, 60],
+              borderColor: '#3b82f6',
+              backgroundColor: 'rgba(59, 130, 246, 0.1)',
+              tension: 0.4,
+              fill: true
+            },
+            {
+              label: '运动',
+              data: [10, 15, 20, 25, 30, 35, 40, 45],
+              borderColor: '#10b981',
+              backgroundColor: 'rgba(16, 185, 129, 0.1)',
+              tension: 0.4,
+              fill: true
+            },
+            {
+              label: '生活',
+              data: [5, 10, 15, 20, 25, 28, 30, 30],
+              borderColor: '#f59e0b',
+              backgroundColor: 'rgba(245, 158, 11, 0.1)',
+              tension: 0.4,
+              fill: true
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top' },
+            tooltip: { mode: 'index', intersect: false }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              title: { display: true, text: '完成度 (%)' }
+            }
+          }
+        }
+      });
+    }
+    
+    /**
+     * 初始化成绩图表
+     */
+    function initGradesChart() {
+      const gradesCtx = document.getElementById('gradesChart').getContext('2d');
+      
+      // 处理数据，按学期和学科分组
+      const { terms, subjects, dataBySubject } = processGradeDataForChart();
+
+      gradesChart = new Chart(gradesCtx, {
+        type: 'bar',
+        data: {
+          labels: terms,
+          datasets: subjects.map((subject, index) => {
+            const colors = [
+              'rgba(59, 130, 246, 0.7)', 'rgba(16, 185, 129, 0.7)', 'rgba(245, 158, 11, 0.7)',
+              'rgba(239, 68, 68, 0.7)', 'rgba(139, 92, 246, 0.7)', 'rgba(217, 70, 239, 0.7)',
+              'rgba(234, 179, 8, 0.7)', 'rgba(107, 114, 128, 0.7)', 'rgba(20, 184, 166, 0.7)'
+            ];
+            return {
+              label: subject,
+              data: terms.map(term => dataBySubject[subject]?.[term]?.score || 0),
+              backgroundColor: colors[index % colors.length],
+            }
+          })
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top' },
+            tooltip: { mode: 'index', intersect: false }
+          },
+          scales: {
+            y: {
+              beginAtZero: false,
+              min: 60,
+              max: 100,
+              title: { display: true, text: '成绩' }
+            }
+          }
+        }
+      });
+    }
+    
+    /**
+     * 初始化得分比趋势图表
+     */
+    function initScoreRatioChart() {
+      const scoreRatioCtx = document.getElementById('scoreRatioChart').getContext('2d');
+      
+      // 处理数据，按学期和学科分组
+      const { terms, subjects, dataBySubject } = processGradeDataForChart();
+
+      scoreRatioChart = new Chart(scoreRatioCtx, {
+        type: 'line',
+        data: {
+          labels: terms,
+          datasets: subjects.map((subject, index) => {
+            const colors = [
+              'rgba(59, 130, 246, 0.7)', 'rgba(16, 185, 129, 0.7)', 'rgba(245, 158, 11, 0.7)',
+              'rgba(239, 68, 68, 0.7)', 'rgba(139, 92, 246, 0.7)', 'rgba(217, 70, 239, 0.7)',
+              'rgba(234, 179, 8, 0.7)', 'rgba(107, 114, 128, 0.7)', 'rgba(20, 184, 166, 0.7)'
+            ];
+            return {
+              label: subject,
+              data: terms.map(term => dataBySubject[subject]?.[term]?.scoreRatio || null),
+              borderColor: colors[index % colors.length],
+              backgroundColor: colors[index % colors.length].replace('0.7', '0.1'),
+              tension: 0.3,
+              fill: true
+            }
+          })
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top' },
+            tooltip: {
+              mode: 'index',
+              intersect: false,
+              callbacks: {
+                label: function(context) {
+                  return `${context.dataset.label}: ${(context.raw * 100).toFixed(1)}%`;
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 1,
+              ticks: {
+                callback: function(value) {
+                  return (value * 100) + '%';
+                }
+              },
+              title: { display: true, text: '得分比' }
+            }
+          }
+        }
+      });
+    }
+
+    /**
+     * 处理成绩数据，为图表准备格式
+     */
+    function processGradeDataForChart() {
+        // 获取所有不重复的学期，并排序
+        const terms = [...new Set(gradesData.map(g => g.term))].sort((a, b) => {
+            // 简单的学期排序逻辑，可以根据需要优化
+            const order = { '高一上': 1, '高一下': 2, '高二上': 3, '高二下': 4, '高三上': 5, '高三下': 6 };
+            return order[a] - order[b];
+        });
+
+        // 获取所有不重复的学科
+        const subjects = [...new Set(gradesData.map(g => g.subject))];
+
+        // 构建一个便于查询的数据结构: { subject: { term: { score, scoreRatio } } }
+        const dataBySubject = {};
+        gradesData.forEach(grade => {
+            if (!dataBySubject[grade.subject]) {
+                dataBySubject[grade.subject] = {};
+            }
+            // 如果同一学科同一学期有多个成绩，这里只保留最后一个
+            dataBySubject[grade.subject][grade.term] = {
+                score: grade.score,
+                scoreRatio: grade.scoreRatio
+            };
+        });
+
+        return { terms, subjects, dataBySubject };
+    }
+
+    /**
+     * 渲染成绩表格
+     */
+    function renderGradesTable() {
+      const tableBody = document.getElementById('gradesTableBody');
+      tableBody.innerHTML = '';
+      
+      // 按日期降序排序
+      const sortedGrades = [...gradesData].sort((a, b) => new Date(b.date) - new Date(a.date));
+      
+      sortedGrades.forEach((grade, index) => {
+        const row = document.createElement('tr');
+        row.className = 'hover:bg-gray-50 transition-colors';
+        row.innerHTML = `
+          <td class="px-6 py-4 whitespace-nowrap"><div class="text-sm font-medium text-dark">${grade.subject}</div></td>
+          <td class="px-6 py-4 whitespace-nowrap"><div class="text-sm text-dark/70">${grade.term}</div></td>
+          <td class="px-6 py-4 whitespace-nowrap"><div class="text-sm text-dark/70">${grade.examType}</div></td>
+          <td class="px-6 py-4 whitespace-nowrap"><div class="text-sm font-medium ${grade.score >= 90 ? 'text-green-600' : grade.score >= 80 ? 'text-primary' : grade.score >= 70 ? 'text-accent' : 'text-red-500'}">${grade.score}/${grade.fullScore}</div></td>
+          <td class="px-6 py-4 whitespace-nowrap"><div class="text-sm text-dark/70">${(grade.scoreRatio * 100).toFixed(1)}%</div></td>
+          <td class="px-6 py-4 whitespace-nowrap"><div class="text-sm text-dark/70">${grade.date}</div></td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+            <button class="text-red-500 hover:text-red-700 delete-grade" data-index="${index}">
+              <i class="fa fa-trash mr-1"></i>删除
+            </button>
+          </td>
+        `;
+        tableBody.appendChild(row);
+      });
+    }
+    
+    /**
+     * 更新所有图表
+     */
+    function updateAllCharts() {
+        // 销毁旧图表
+        if (gradesChart) gradesChart.destroy();
+        if (scoreRatioChart) scoreRatioChart.destroy();
+        
+        // 重新初始化图表
+        initGradesChart();
+        initScoreRatioChart();
+    }
+
+    /**
+     * 初始化所有事件监听器
+     */
+    function initEventListeners() {
+        // 添加成绩表单提交
+        document.getElementById('gradeForm').addEventListener('submit', handleGradeFormSubmit);
+        
+        // 模态框表单提交 (可以和上面共用一个处理函数)
+        document.getElementById('modalGradeForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            // 这里可以添加模态框表单的处理逻辑
+            // 为了简化，我们复用同一个处理函数，但需要先获取模态框中的表单数据
+            const subject = document.getElementById('modalSubject').value;
+            const term = document.getElementById('modalTerm').value;
+            const score = parseInt(document.getElementById('modalScore').value);
+            const fullScore = parseInt(document.getElementById('modalFullScore').value);
+            const examType = document.getElementById('modalExamType').value;
+
+            addNewGrade(subject, term, score, fullScore, examType);
+            
+            // 关闭模态框并重置表单
+            document.getElementById('gradeModal').classList.add('hidden');
+            this.reset();
+            document.getElementById('modalFullScore').value = 100;
+        });
+
+        // 添加成绩按钮
+        document.getElementById('addGradeBtn').addEventListener('click', function() {
+          document.getElementById('gradeModal').classList.remove('hidden');
+        });
+        
+        // 关闭模态框按钮
+        document.getElementById('closeModalBtn').addEventListener('click', function() {
+          document.getElementById('gradeModal').classList.add('hidden');
+        });
+        
+        // 点击模态框外部关闭
+        document.getElementById('gradeModal').addEventListener('click', function(e) {
+          if (e.target === this) {
+            this.classList.add('hidden');
+          }
+        });
+
+        // 成就标签切换
+        document.querySelectorAll('.achievement-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.achievement-tab').forEach(t => {
+                    t.classList.remove('active', 'bg-primary', 'text-white');
+                    t.classList.add('bg-white', 'text-dark', 'hover:bg-primary/10', 'hover:text-primary');
+                });
+                this.classList.add('active', 'bg-primary', 'text-white');
+                this.classList.remove('bg-white', 'text-dark', 'hover:bg-primary/10', 'hover:text-primary');
+            });
+        });
+
+        // 成绩图表切换按钮
+        document.getElementById('termComparisonBtn').addEventListener('click', function() {
+            // 这里可以添加切换到学期对比模式的逻辑
+            this.classList.add('bg-primary', 'text-white');
+            this.classList.remove('bg-gray-200', 'text-dark');
+            document.getElementById('subjectComparisonBtn').classList.remove('bg-primary', 'text-white');
+            document.getElementById('subjectComparisonBtn').classList.add('bg-gray-200', 'text-dark');
+            // 实际上，我们的图表已经是按学期对比的柱状图
+        });
+        document.getElementById('subjectComparisonBtn').addEventListener('click', function() {
+            // 这里可以添加切换到学科对比模式的逻辑
+            this.classList.add('bg-primary', 'text-white');
+            this.classList.remove('bg-gray-200', 'text-dark');
+            document.getElementById('termComparisonBtn').classList.remove('bg-primary', 'text-white');
+            document.getElementById('termComparisonBtn').classList.add('bg-gray-200', 'text-dark');
+            // 这里可以将图表类型从柱状图切换为折线图等
+        });
+
+        // 得分比图表切换按钮 (功能同上)
+        document.getElementById('scoreRatioTermBtn').addEventListener('click', function() {
+            this.classList.add('bg-primary', 'text-white');
+            this.classList.remove('bg-gray-200', 'text-dark');
+            document.getElementById('scoreRatioSubjectBtn').classList.remove('bg-primary', 'text-white');
+            document.getElementById('scoreRatioSubjectBtn').classList.add('bg-gray-200', 'text-dark');
+        });
+        document.getElementById('scoreRatioSubjectBtn').addEventListener('click', function() {
+            this.classList.add('bg-primary', 'text-white');
+            this.classList.remove('bg-gray-200', 'text-dark');
+            document.getElementById('scoreRatioTermBtn').classList.remove('bg-primary', 'text-white');
+            document.getElementById('scoreRatioTermBtn').classList.add('bg-gray-200', 'text-dark');
+        });
+    }
+
+    /**
+     * 处理成绩表单提交
+     */
+    function handleGradeFormSubmit(e) {
+        e.preventDefault();
+        const subject = document.getElementById('subject').value;
+        const term = document.getElementById('term').value;
+        const score = parseInt(document.getElementById('score').value);
+        const fullScore = parseInt(document.getElementById('fullScore').value);
+        const examType = document.getElementById('examType').value;
+
+        addNewGrade(subject, term, score, fullScore, examType);
+        
+        // 重置表单
+        this.reset();
+        document.getElementById('fullScore').value = 100; // 保持满分默认值
+    }
+
+    /**
+     * 添加新成绩并更新UI
+     */
+    function addNewGrade(subject, term, score, fullScore, examType) {
+        const scoreRatio = score / fullScore;
+        const newGrade = {
+            subject,
+            term,
+            examType,
+            score,
+            fullScore,
+            scoreRatio,
+            date: new Date().toISOString().split('T')[0]
+        };
+        
+        // 添加到数据数组
+        gradesData.push(newGrade);
+        
+        // 保存到本地存储
+        localStorage.setItem('grades', JSON.stringify(gradesData));
+        
+        // 更新表格和图表
+        renderGradesTable();
+        updateAllCharts();
+
+        // 为删除按钮添加事件监听 (因为表格是重新渲染的)
+        document.querySelectorAll('.delete-grade').forEach(button => {
+            button.addEventListener('click', function() {
+                const index = parseInt(this.getAttribute('data-index'));
+                // 从数据数组中删除
+                gradesData.splice(index, 1);
+                // 保存到本地存储
+                localStorage.setItem('grades', JSON.stringify(gradesData));
+                // 更新表格和图表
+                renderGradesTable();
+                updateAllCharts();
+            });
+        });
+    }
+
+    /**
+     * 显示成就解锁通知
+     */
+    function showAchievementNotification(message) {
+      const notification = document.getElementById('achievementNotification');
+      document.getElementById('notificationMessage').textContent = message;
+      
+      notification.classList.remove('translate-y-full', 'opacity-0');
+      notification.classList.add('translate-y-0', 'opacity-100');
+      
+      // 5秒后自动隐藏
+      setTimeout(() => {
+        notification.classList.remove('translate-y-0', 'opacity-100');
+        notification.classList.add('translate-y-full', 'opacity-0');
+      }, 5000);
+    }
+    
+    /**
+     * 模拟进度更新
+     */
+    function simulateProgressUpdate() {
+      // 这是一个模拟函数，实际应用中可以根据真实数据更新
+      const studyProgress = document.getElementById('studyProgress');
+      const sportsProgress = document.getElementById('sportsProgress');
+      const lifeProgress = document.getElementById('lifeProgress');
+      
+      // 模拟进度条动画
+      let progress = 0;
+      const interval = setInterval(() => {
+        progress += 1;
+        studyProgress.style.strokeDashoffset = 282.74 - (progress * 2.8274);
+        sportsProgress.style.strokeDashoffset = 282.74 - (progress * 1.6274);
+        lifeProgress.style.strokeDashoffset = 282.74 - (progress * 0.8274);
+        
+        if (progress >= 60) {
+          clearInterval(interval);
+        }
+      }, 50);
+    }
+  </script>
+</body>
+</html>
